@@ -4,11 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Staff Orders</title>
-    <link rel="icon" href="images/Dine Divine.png" sizes="48x48" type="image/png">
     <style>
         body { font-family: Arial, sans-serif; text-align: center; }
         .orders-container { max-width: 600px; margin: 20px auto; }
         .order { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+        .sales-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+        .sales-card { border: 1px solid #ddd; border-radius: 8px; padding: 15px; background: #f8f9fa; }
+        .sales-card strong { display: block; color: #333; font-size: 14px; margin-bottom: 8px; }
+        .sales-card span { color: #28a745; font-size: 24px; font-weight: bold; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .actions button { padding: 8px 10px; cursor: pointer; }
+        .muted { color: #666; font-size: 13px; }
         h2, h3 { color: #333; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
@@ -19,42 +25,18 @@
 <body>
     <div class="orders-container">
         <h2>Staff Orders View</h2>
+        <div class="sales-summary">
+            <div class="sales-card">
+                <strong>Today's Sales</strong>
+                <span id="dailySales">$0.00</span>
+            </div>
+            <div class="sales-card">
+                <strong>Monthly Sales</strong>
+                <span id="monthlySales">$0.00</span>
+            </div>
+        </div>
         <div id="ordersList"></div>
     </div>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const allOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
-            const ordersList = document.getElementById("ordersList");
-
-            allOrders.forEach((order, index) => {
-                const orderDiv = document.createElement("div");
-                orderDiv.classList.add("order");
-                orderDiv.innerHTML = `<h3>Order #${index + 1}</h3>`;
-                
-                const table = document.createElement("table");
-                table.innerHTML = `
-                    <thead>
-                        <tr><th>Item</th><th>Quantity</th><th>Price</th></tr>
-                    </thead>
-                    <tbody></tbody>
-                    <tfoot>
-                        <tr><td colspan="2" class="total">Total</td><td class="total" id="totalPrice${index}"></td></tr>
-                    </tfoot>
-                `;
-
-                let total = 0;
-                order.forEach(item => {
-                    const row = document.createElement("tr");
-                    row.innerHTML = `<td>${item.itemName}</td><td>${item.quantity}</td><td>$${item.rate.toFixed(2)}</td>`;
-                    table.querySelector("tbody").appendChild(row);
-                    total += item.rate;
-                });
-
-                table.querySelector(`#totalPrice${index}`).textContent = `$${total.toFixed(2)}`;
-                orderDiv.appendChild(table);
-                ordersList.appendChild(orderDiv);
-            });
-        });
-    </script>
+    <script src="app-backend.js"></script>
 </body>
 </html>

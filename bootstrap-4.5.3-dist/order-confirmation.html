@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Confirmation</title>
-    <link rel="icon" href="images/Dine Divine.png" sizes="48x48" type="image/png">
     <style>
         body { font-family: Arial, sans-serif; text-align: center; }
         .bill-container { max-width: 500px; margin: 20px auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
@@ -25,7 +24,7 @@
         <h3>Order Details</h3>
         <table id="orderTable">
             <thead>
-                <tr><th>Item</th><th>Quantity</th><th>Price</th><th>Table Number</th></tr>
+                <tr><th>Item</th><th>Quantity</th><th>Price</th></tr>
             </thead>
             <tbody></tbody>
             <tfoot>
@@ -41,32 +40,6 @@
             </button>
         </div>
     </div>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            // Get order ID from URL parameters
-            const urlParams = new URLSearchParams(window.location.search);
-            const orderId = urlParams.get('orderId');
-            
-            if (orderId) {
-                document.getElementById("orderNumber").textContent = orderId;
-            }
-            
-            const placedOrder = JSON.parse(sessionStorage.getItem("placedOrder"));
-            const tableNumber = JSON.parse(sessionStorage.getItem("tableNumber"));
-            const orderTableBody = document.querySelector("#orderTable tbody");
-            let total = 0;
-
-            if (placedOrder && Array.isArray(placedOrder)) {
-                placedOrder.forEach(item => {
-                    const row = document.createElement("tr");
-                    row.innerHTML = `<td>${item.itemName}</td><td>${item.quantity}</td><td>$${item.rate.toFixed(2)}</td>`;
-                    orderTableBody.appendChild(row);
-                    total += item.rate * item.quantity;
-                });
-                
-                document.getElementById("totalPrice").textContent = `$${total.toFixed(2)}`;
-            }
-        });
-    </script>
+    <script src="app-backend.js"></script>
 </body>
 </html>

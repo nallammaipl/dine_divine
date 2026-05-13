@@ -6,8 +6,8 @@ const fs = require('fs');
 const jwt = require('jsonwebtoken');
 
 const app = express();
-const PORT = 5000;
-const JWT_SECRET = 'your_jwt_secret_key_change_in_production';
+const PORT = process.env.PORT || 5000;
+const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret_key_change_in_production';
 
 // Middleware
 app.use(cors());
@@ -127,6 +127,33 @@ const writeJSON = (filePath, data) => {
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
 };
 
+const getNextId = (records) => {
+  if (!Array.isArray(records) || records.length === 0) {
+    return 1;
+  }
+
+  return Math.max(...records.map(record => Number(record.id) || 0)) + 1;
+};
+
+const getItemRate = (item) => Number(item.itemRate ?? item.rate ?? 0);
+
+const normalizeOrderItems = (items) => items.map(item => {
+  const quantity = Math.max(1, Number(item.quantity) || 1);
+  const itemRate = getItemRate(item);
+
+  return {
+    itemName: String(item.itemName || item.name || 'Menu item'),
+    portionSize: item.portionSize || 'medium',
+    quantity,
+    itemRate,
+    subtotal: Number((itemRate * quantity).toFixed(2))
+  };
+});
+
+const calculateOrderTotal = (items) => Number(
+  items.reduce((sum, item) => sum + (getItemRate(item) * (Number(item.quantity) || 1)), 0).toFixed(2)
+);
+
 // Middleware to verify JWT token
 const verifyToken = (req, res, next) => {
   const token = req.headers['authorization']?.split(' ')[1];
@@ -148,14 +175,32 @@ const verifyToken = (req, res, next) => {
 app.post('/api/auth/login', (req, res) => {
   const { username, password, userType } = req.body;
 
-  if (!username || !password) {
-    return res.status(400).json({ message: 'Username and password are required' });
+  if (!username || !userType) {
+    return res.status(400).json({ message: 'Name and user type are required' });
   }
 
   const usersData = readJSON(USERS_FILE);
-  const user = usersData.users.find(
-    u => u.username === username && u.password === password && u.role === userType
-  );
+  let user;
+
+  if (userType === 'user') {
+    user = usersData.users.find(
+      u => u.username.toLowerCase() === String(username).trim().toLowerCase() && u.role === 'user'
+    );
+
+    if (!user) {
+      user = {
+        id: getNextId(usersData.users),
+        username: String(username).trim(),
+        role: 'user'
+      };
+      usersData.users.push(user);
+      writeJSON(USERS_FILE, usersData);
+    }
+  } else {
+    user = usersData.users.find(
+      u => u.username === username && u.password === password && u.role === userType
+    );
+  }
 
   if (!user) {
     return res.status(401).json({ message: 'Invalid credentials' });
@@ -212,7 +257,7 @@ app.post('/api/products', verifyToken, (req, res) => {
 
   const productsData = readJSON(PRODUCTS_FILE);
   const newProduct = {
-    id: productsData.products.length + 1,
+    id: getNextId(productsData.products),
     name,
     basePrice,
     category,
@@ -229,19 +274,20 @@ app.post('/api/products', verifyToken, (req, res) => {
 
 // Create a new order
 app.post('/api/orders', verifyToken, (req, res) => {
-  const { items, tableNumber } = req.body;
+  const { items, customerName } = req.body;
 
-  if (!items || items.length === 0 || !tableNumber) {
-    return res.status(400).json({ message: 'Items and table number are required' });
+  if (!items || items.length === 0) {
+    return res.status(400).json({ message: 'At least one item is required' });
   }
 
   const ordersData = readJSON(ORDERS_FILE);
+  const normalizedItems = normalizeOrderItems(items);
   const newOrder = {
-    id: ordersData.orders.length + 1,
+    id: getNextId(ordersData.orders),
     userId: req.user.id,
-    tableNumber,
-    items,
-    totalAmount: items.reduce((sum, item) => sum + (item.rate * item.quantity), 0),
+    customerName: customerName || req.user.username,
+    items: normalizedItems,
+    totalAmount: calculateOrderTotal(normalizedItems),
     status: 'pending',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()

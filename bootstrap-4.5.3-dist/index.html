@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Page</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="icon" href="images/Dine Divine.png" sizes="48x48" type="image/png">
+    <link rel="stylesheet" href="style.css">
 
     <style>
         body {
@@ -105,8 +104,15 @@
                 <option value="staff">Staff</option>
             </select>
 
-            <label for="password">Password:</label>
-            <input type="password" id="password" name="password" required>
+            <div id="nameGroup" style="width: 100%; display: none;">
+                <label for="customerName">Name:</label>
+                <input type="text" id="customerName" name="customerName" autocomplete="name">
+            </div>
+
+            <div id="passwordGroup" style="width: 100%; display: none;">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password">
+            </div>
             <button type="button" onclick="validateLogin()">Login</button>
 
     
